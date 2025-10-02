@@ -9,7 +9,6 @@ export async function GET() {
   const res = await fetch(
     `https://api.open-meteo.com/v1/forecast?latitude=${latitude}&longitude=${longitude}&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min,weather_code&timezone=auto`
   );
-
   const data = await res.json();
 
   const weatherMap: Record<number, { icon: string; description: string }> = {
@@ -29,13 +28,19 @@ export async function GET() {
   const todayHigh = Math.round(data.daily.temperature_2m_max[0]);
   const todayLow = Math.round(data.daily.temperature_2m_min[0]);
   const currentCode = data.current.weather_code;
-  const mapped = weatherMap[currentCode] || { icon: "❓", description: "Unknown" };
+  const mapped =
+    weatherMap[currentCode] || { icon: "❓", description: "Unknown" };
 
   const forecast = [
-    { description: mapped.description, icon: mapped.icon, high: todayHigh, low: todayLow },
+    {
+      description: mapped.description,
+      icon: mapped.icon,
+      high: todayHigh,
+      low: todayLow,
+    },
   ];
 
-  const temperature_unit = "°F"; // API defaults to Celsius, append &temperature_unit=fahrenheit if you want F
+  const temperature_unit = "°F";
   const last_refresh_time = new Date().toLocaleTimeString("en-US", {
     hour: "numeric",
     minute: "2-digit",
@@ -48,57 +53,19 @@ export async function GET() {
 
   return new ImageResponse(
     (
-      <div
-        style={{
-          display: "flex",
-          flexDirection: "column",
-          background: "#fafafa",
-          width: "100%",
-          height: "100%",
-          padding: "40px",
-          fontFamily: "monospace",
-        }}
-      >
-        <div
-          style={{
-            display: "flex",
-            flexDirection: "row",
-            justifyContent: "space-between",
-            alignItems: "center",
-            border: "2px solid #000",
-            borderRadius: "12px",
-            padding: "16px",
-            height: "180px",
-            width: "100%",
-          }}
-        >
+      <div tw="flex flex-col bg-[#fafafa] w-full h-full p-4 font-mono">
+        <div tw="flex flex-row justify-between items-center border-2 border-black rounded-xl p-4 h-32 w-full">
           {/* Left side */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              height: "100%",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "row",
-                alignItems: "center",
-                gap: "8px",
-              }}
-            >
-              <span style={{ fontSize: "24px" }}>{forecast[0].icon}</span>
-              <p style={{ fontSize: "16px", margin: 0 }}>
-                {forecast[0].description}
-              </p>
+          <div tw="flex flex-col justify-around h-full">
+            <div tw="flex flex-row items-center">
+              <span tw="text-xl mr-2">{forecast[0].icon}</span>
+              <p tw="text-base m-0">{forecast[0].description}</p>
             </div>
-            <p style={{ fontSize: "56px", margin: 0 }}>
+            <p tw="text-4xl m-0">
               {current_temperature}
               {temperature_unit}
             </p>
-            <p style={{ fontSize: "12px", margin: 0 }}>
+            <p tw="text-xs m-0">
               {forecast[0].high}
               {temperature_unit}/{forecast[0].low}
               {temperature_unit}
@@ -106,29 +73,12 @@ export async function GET() {
           </div>
 
           {/* Right side */}
-          <div
-            style={{
-              display: "flex",
-              flexDirection: "column",
-              justifyContent: "space-between",
-              alignItems: "flex-end",
-              height: "100%",
-              textAlign: "right",
-            }}
-          >
-            <div
-              style={{
-                display: "flex",
-                flexDirection: "column",
-                alignItems: "flex-end",
-              }}
-            >
-              <p style={{ fontSize: "20px", margin: 0 }}>
-                {last_refresh_time}
-              </p>
-              <p style={{ fontSize: "12px", margin: 0 }}>{current_date}</p>
+          <div tw="flex flex-col justify-between items-end h-full text-right">
+            <div tw="flex flex-col items-end">
+              <p tw="text-base m-0">{last_refresh_time}</p>
+              <p tw="text-xs m-0">{current_date}</p>
             </div>
-            <p style={{ fontSize: "12px", margin: 0 }}>Chicago, IL</p>
+            <p tw="text-xs m-0">Chicago, IL</p>
           </div>
         </div>
       </div>
