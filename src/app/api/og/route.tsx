@@ -1,5 +1,5 @@
 import { ImageResponse } from "next/og";
-
+import Image from 'next/image'
 export const runtime = "edge";
 
 export async function GET() {
@@ -53,8 +53,15 @@ export async function GET() {
 
   return new ImageResponse(
     (
-      <div tw="flex flex-col bg-[#fafafa] w-full h-full p-4 font-mono">
-        <div tw="flex flex-row justify-between items-center border-2 border-black rounded-xl p-4 h-32 w-full">
+      <div tw="flex flex-col bg-[#fafafa] w-full h-full p-4 font-mono relative text-white">
+        <img tw="absolute rounded-xl top-4 left-4" src="http://localhost:3000/wwnight.png" width={360} height={120} />
+        <div
+          tw="flex flex-row justify-between items-center rounded-xl p-2 absolute top-4 left-4"
+          style={{
+            width: '360px',
+            height: '120px',
+          }}
+        >
           {/* Left side */}
           <div tw="flex flex-col justify-around h-full">
             <div tw="flex flex-row items-center">
